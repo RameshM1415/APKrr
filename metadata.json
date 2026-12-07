@@ -1,0 +1,6 @@
+{
+  "name": "APKGrid",
+  "description": "Fast, direct Android APK store for discovering and downloading apps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
