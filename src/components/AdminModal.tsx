@@ -549,7 +549,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               id="admin-dashboard-title"
               className="font-display text-lg sm:text-xl font-bold text-white"
             >
-              Store Admin Dashboard
+              Admin Dashboard
             </h2>
             <p className="text-xs text-slate-400 mt-0.5">
               {isSupabaseReady
