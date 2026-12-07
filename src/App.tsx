@@ -10,9 +10,9 @@ import {
 } from 'lucide-react';
 import {DEMO_APPS} from './data/demoApps';
 import {
+  ADMIN_PASSWORD,
   deleteAppFromSupabase,
   fetchAppsFromSupabase,
-  isSupabaseConfigured,
   publishAppToSupabase,
 } from './lib/supabaseService';
 import {useOnlineStatus, usePWAInstall} from './hooks/usePWAInstall';
@@ -29,19 +29,6 @@ import {AppDetailModal} from './components/AppDetailModal';
 import {AdminModal} from './components/AdminModal';
 import {InstallGuideModal} from './components/InstallGuideModal';
 
-// ============================================================================
-// CONFIGURATION — Paste your Supabase credentials & Admin password below
-// ============================================================================
-const SUPABASE_URL: string =
-  import.meta.env.VITE_SUPABASE_URL || 'https://cfculqzxcmxmvebixuvg.supabase.co';
-const SUPABASE_ANON_KEY: string =
-  import.meta.env.VITE_SUPABASE_ANON_KEY ||
-  'sb_publishable_yYV3yNtamyjUglyUZGRk7A_VTks2n9Z';
-const ADMIN_PASSWORD: string = import.meta.env.VITE_ADMIN_PASSWORD || 'admin123';
-const SUPABASE_BUCKET = 'appstore-files';
-const SUPABASE_TABLE = 'apps';
-// ============================================================================
-
 interface ToastNotice {
   id: number;
   title: string;
@@ -49,10 +36,7 @@ interface ToastNotice {
 }
 
 export default function App() {
-  const supabaseReady = useMemo(
-    () => isSupabaseConfigured(SUPABASE_URL, SUPABASE_ANON_KEY),
-    []
-  );
+  const supabaseReady = true;
 
   const [apps, setApps] = useState<AppItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,21 +71,8 @@ export default function App() {
     setLoading(true);
     setFetchError(null);
 
-    if (!supabaseReady) {
-      // Smooth short skeleton transition before displaying demo catalog
-      await new Promise((resolve) => setTimeout(resolve, 260));
-      setApps(DEMO_APPS);
-      setLoading(false);
-      return;
-    }
-
     try {
-      const remoteApps = await fetchAppsFromSupabase({
-        url: SUPABASE_URL,
-        anonKey: SUPABASE_ANON_KEY,
-        bucket: SUPABASE_BUCKET,
-        table: SUPABASE_TABLE,
-      });
+      const remoteApps = await fetchAppsFromSupabase();
       setApps(remoteApps);
     } catch (err) {
       setFetchError(
@@ -113,7 +84,7 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  }, [supabaseReady]);
+  }, []);
 
   useEffect(() => {
     loadCatalog();
@@ -182,68 +153,13 @@ export default function App() {
     input: NewAppUploadInput,
     onProgress: (state: UploadProgressState) => void
   ) => {
-    if (supabaseReady) {
-      const created = await publishAppToSupabase(
-        {
-          url: SUPABASE_URL,
-          anonKey: SUPABASE_ANON_KEY,
-          bucket: SUPABASE_BUCKET,
-          table: SUPABASE_TABLE,
-        },
-        input,
-        onProgress
-      );
-      setApps((prev) => [created, ...prev]);
-      return;
-    }
-
-    // Local preview publish when Supabase credentials are not pasted yet
-    onProgress({percent: 35, label: 'Processing app assets...'});
-    await new Promise((r) => setTimeout(r, 180));
-    const iconUrl = input.iconFile
-      ? URL.createObjectURL(input.iconFile)
-      : input.iconUrl.trim();
-
-    onProgress({percent: 75, label: 'Saving release listing...'});
-    await new Promise((r) => setTimeout(r, 180));
-    const uploadedScreenshots = input.screenshotFiles.map((file) =>
-      URL.createObjectURL(file)
-    );
-    const allScreenshots = [...input.screenshotUrls, ...uploadedScreenshots];
-
-    onProgress({percent: 100, label: 'Published to local preview'});
-    const localApp: AppItem = {
-      id: `local-${Date.now()}`,
-      name: input.name,
-      developer: input.developer,
-      category: input.category,
-      version: input.version,
-      size: input.size,
-      rating: input.rating,
-      downloads: 'New',
-      release_date: new Date().toISOString().slice(0, 10),
-      description: input.description,
-      icon_url: iconUrl,
-      banner_url: allScreenshots[0] || iconUrl,
-      screenshots: allScreenshots.length > 0 ? allScreenshots : [iconUrl],
-      apk_url: input.apkUrl.trim(),
-      featured: input.featured,
-    };
-
-    setApps((prev) => [localApp, ...prev]);
+    const created = await publishAppToSupabase(input, onProgress);
+    setApps((prev) => [created, ...prev]);
   };
 
   const handleDeleteApp = async (appId: string) => {
-    if (supabaseReady && !appId.startsWith('demo-') && !appId.startsWith('local-')) {
-      await deleteAppFromSupabase(
-        {
-          url: SUPABASE_URL,
-          anonKey: SUPABASE_ANON_KEY,
-          bucket: SUPABASE_BUCKET,
-          table: SUPABASE_TABLE,
-        },
-        appId
-      );
+    if (!appId.startsWith('demo-') && !appId.startsWith('local-')) {
+      await deleteAppFromSupabase(appId);
     }
     setApps((prev) => prev.filter((item) => item.id !== appId));
     setSelectedApp((current) => (current?.id === appId ? null : current));

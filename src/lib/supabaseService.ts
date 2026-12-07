@@ -1,41 +1,16 @@
-import {createClient, type SupabaseClient} from '@supabase/supabase-js';
+import {createClient} from '@supabase/supabase-js';
 import type {AppItem, NewAppUploadInput, UploadProgressState} from '../types';
 
-export interface SupabaseStoreConfig {
-  url: string;
-  anonKey: string;
-  bucket: string;
-  table: string;
-}
+export const supabaseUrl = 'https://cfculqzxcmxmvebkxuvg.supabase.co';
+export const supabaseAnonKey =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNmY3VscXp4Y214bXZlYmt4dXZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NTgzOTEsImV4cCI6MjExMjIzNDM5MX0.zvlUvcQDURCK9pyByBEtK3aHNyxZ3f7g5YiSU9oqqeQ';
+export const ADMIN_PASSWORD = 'admin123';
+export const SUPABASE_BUCKET = 'appstore-files';
+export const SUPABASE_TABLE = 'apps';
 
-export function isSupabaseConfigured(url: string, anonKey: string): boolean {
-  const cleanUrl = url.trim();
-  const cleanKey = anonKey.trim();
-  return (
-    cleanUrl.length > 0 &&
-    cleanKey.length > 0 &&
-    !cleanUrl.includes('YOUR_SUPABASE') &&
-    !cleanKey.includes('YOUR_SUPABASE') &&
-    (cleanUrl.startsWith('https://') || cleanUrl.startsWith('http://'))
-  );
-}
-
-let cachedClientKey = '';
-let cachedClient: SupabaseClient | null = null;
-
-function createSupabaseClient(url: string, anonKey: string): SupabaseClient {
-  const cleanUrl = url.trim();
-  const cleanKey = anonKey.trim();
-  const key = `${cleanUrl}::${cleanKey}`;
-  if (cachedClient && cachedClientKey === key) {
-    return cachedClient;
-  }
-  cachedClientKey = key;
-  cachedClient = createClient(cleanUrl, cleanKey, {
-    auth: {persistSession: false},
-  });
-  return cachedClient;
-}
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {persistSession: false},
+});
 
 function sanitizeFileName(fileName: string): string {
   return fileName
@@ -103,15 +78,14 @@ function mapRowToAppItem(
   };
 }
 
-export async function fetchAppsFromSupabase(config: SupabaseStoreConfig): Promise<AppItem[]> {
-  const client = createSupabaseClient(config.url, config.anonKey);
-  let {data, error} = await client
-    .from(config.table)
+export async function fetchAppsFromSupabase(): Promise<AppItem[]> {
+  let {data, error} = await supabase
+    .from(SUPABASE_TABLE)
     .select('*')
     .order('created_at', {ascending: false});
 
   if (error && /created_at/i.test(error.message || '')) {
-    const retry = await client.from(config.table).select('*');
+    const retry = await supabase.from(SUPABASE_TABLE).select('*');
     data = retry.data;
     error = retry.error;
   }
@@ -123,35 +97,30 @@ export async function fetchAppsFromSupabase(config: SupabaseStoreConfig): Promis
   return (data || []).map((row) => mapRowToAppItem(row as Record<string, unknown>));
 }
 
-async function uploadSingleFile(
-  client: SupabaseClient,
-  bucket: string,
-  folder: string,
-  file: File
-): Promise<string> {
+async function uploadSingleFile(folder: string, file: File): Promise<string> {
   const uniquePrefix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const path = `${folder}/${uniquePrefix}-${sanitizeFileName(file.name)}`;
 
-  const {error: uploadError} = await client.storage.from(bucket).upload(path, file, {
-    cacheControl: '3600',
-    upsert: false,
-    contentType: file.type || undefined,
-  });
+  const {error: uploadError} = await supabase.storage
+    .from(SUPABASE_BUCKET)
+    .upload(path, file, {
+      cacheControl: '3600',
+      upsert: false,
+      contentType: file.type || undefined,
+    });
 
   if (uploadError) {
     throw new Error(`Upload failed (${file.name}): ${uploadError.message}`);
   }
 
-  const {data} = client.storage.from(bucket).getPublicUrl(path);
+  const {data} = supabase.storage.from(SUPABASE_BUCKET).getPublicUrl(path);
   return data.publicUrl;
 }
 
 export async function publishAppToSupabase(
-  config: SupabaseStoreConfig,
   input: NewAppUploadInput,
   onProgress: (state: UploadProgressState) => void
 ): Promise<AppItem> {
-  const client = createSupabaseClient(config.url, config.anonKey);
   const totalUploads = (input.iconFile ? 1 : 0) + input.screenshotFiles.length;
   let completedUploads = 0;
 
@@ -166,19 +135,14 @@ export async function publishAppToSupabase(
   let finalIconUrl = input.iconUrl.trim();
   if (input.iconFile) {
     advance('Uploading app icon...');
-    finalIconUrl = await uploadSingleFile(client, config.bucket, 'icons', input.iconFile);
+    finalIconUrl = await uploadSingleFile('icons', input.iconFile);
     completedUploads += 1;
   }
 
   const finalScreenshots: string[] = [...input.screenshotUrls];
   for (let i = 0; i < input.screenshotFiles.length; i++) {
     advance(`Uploading screenshot ${i + 1} of ${input.screenshotFiles.length}...`);
-    const url = await uploadSingleFile(
-      client,
-      config.bucket,
-      'screenshots',
-      input.screenshotFiles[i]
-    );
+    const url = await uploadSingleFile('screenshots', input.screenshotFiles[i]);
     finalScreenshots.push(url);
     completedUploads += 1;
   }
@@ -206,10 +170,10 @@ export async function publishAppToSupabase(
   let data: Record<string, unknown> | null = null;
   let lastError: {message?: string} | null = null;
 
-  // Automatically strip optional columns if the user's Supabase table omits them
+  // Automatically strip optional columns if the Supabase table omits them
   for (let attempt = 0; attempt < 6; attempt++) {
-    const result = await client
-      .from(config.table)
+    const result = await supabase
+      .from(SUPABASE_TABLE)
       .insert([payload])
       .select()
       .single();
@@ -252,12 +216,8 @@ export async function publishAppToSupabase(
   });
 }
 
-export async function deleteAppFromSupabase(
-  config: SupabaseStoreConfig,
-  appId: string
-): Promise<void> {
-  const client = createSupabaseClient(config.url, config.anonKey);
-  const {error} = await client.from(config.table).delete().eq('id', appId);
+export async function deleteAppFromSupabase(appId: string): Promise<void> {
+  const {error} = await supabase.from(SUPABASE_TABLE).delete().eq('id', appId);
   if (error) {
     throw new Error(error.message || 'Failed to delete app from Supabase.');
   }
