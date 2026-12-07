@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
+  AlertCircle,
   CheckCircle2,
   Download,
   RefreshCw,
@@ -33,6 +34,7 @@ interface ToastNotice {
   id: number;
   title: string;
   subtitle?: string;
+  variant?: 'success' | 'error';
 }
 
 export default function App() {
@@ -57,15 +59,18 @@ export default function App() {
   const tapTimestampsRef = useRef<number[]>([]);
   const toastTimerRef = useRef<number | null>(null);
 
-  const showToast = useCallback((title: string, subtitle?: string) => {
-    if (toastTimerRef.current) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    setToast({id: Date.now(), title, subtitle});
-    toastTimerRef.current = window.setTimeout(() => {
-      setToast(null);
-    }, 4500);
-  }, []);
+  const showToast = useCallback(
+    (title: string, subtitle?: string, variant: 'success' | 'error' = 'success') => {
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      setToast({id: Date.now(), title, subtitle, variant});
+      toastTimerRef.current = window.setTimeout(() => {
+        setToast(null);
+      }, 4500);
+    },
+    []
+  );
 
   const loadCatalog = useCallback(async () => {
     setLoading(true);
@@ -398,6 +403,7 @@ export default function App() {
         apps={apps}
         onPublishApp={handlePublishApp}
         onDeleteApp={handleDeleteApp}
+        onNotify={showToast}
       />
 
       {/* PWA Install Guide Modal (for iOS / browsers without native prompt) */}
@@ -410,11 +416,17 @@ export default function App() {
       {/* Non-intrusive Toast Notification */}
       {toast && (
         <div
-          role="status"
+          role={toast.variant === 'error' ? 'alert' : 'status'}
           aria-live="polite"
-          className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-5 sm:max-w-sm z-50 rounded-2xl bg-[#131B2E] border border-emerald-500/35 px-4 py-3.5 shadow-2xl flex items-start gap-3"
+          className={`fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-5 sm:max-w-sm z-[70] rounded-2xl bg-[#131B2E] border px-4 py-3.5 shadow-2xl flex items-start gap-3 ${
+            toast.variant === 'error' ? 'border-rose-500/45' : 'border-emerald-500/35'
+          }`}
         >
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+          {toast.variant === 'error' ? (
+            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
+          ) : (
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+          )}
           <div className="min-w-0 flex-1">
             <p className="font-display text-sm font-semibold text-white">{toast.title}</p>
             {toast.subtitle && (

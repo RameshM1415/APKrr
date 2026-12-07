@@ -223,6 +223,50 @@ export async function deleteAppFromSupabase(appId: string): Promise<void> {
   }
 }
 
+export const SUPABASE_ADMIN_TABLE = 'admin_settings';
+
+export async function getAdminPasswordFromSupabase(): Promise<string> {
+  try {
+    const {data, error} = await supabase
+      .from(SUPABASE_ADMIN_TABLE)
+      .select('password')
+      .eq('id', 1)
+      .maybeSingle();
+
+    if (error || !data || typeof data.password !== 'string' || !data.password.length) {
+      return ADMIN_PASSWORD;
+    }
+
+    return data.password;
+  } catch {
+    return ADMIN_PASSWORD;
+  }
+}
+
+export async function updateAdminPasswordInSupabase(
+  currentPassword: string,
+  newPassword: string
+): Promise<void> {
+  const storedPassword = await getAdminPasswordFromSupabase();
+  if (currentPassword !== storedPassword) {
+    throw new Error('Current password is incorrect.');
+  }
+
+  if (newPassword.length < 4) {
+    throw new Error('New password must be at least 4 characters long.');
+  }
+
+  const {error} = await supabase
+    .from(SUPABASE_ADMIN_TABLE)
+    .upsert({id: 1, password: newPassword}, {onConflict: 'id'})
+    .select('id')
+    .single();
+
+  if (error) {
+    throw new Error(error.message || 'Failed to update password in Supabase.');
+  }
+}
+
 export const SUPABASE_SETUP_SQL = `-- Run in your Supabase SQL Editor
 create table if not exists public.apps (
   id uuid primary key default gen_random_uuid(),
@@ -241,5 +285,14 @@ create table if not exists public.apps (
   featured boolean default false,
   created_at timestamptz default now()
 );
+
+create table if not exists public.admin_settings (
+  id integer primary key,
+  password text not null
+);
+
+insert into public.admin_settings (id, password)
+values (1, 'admin123')
+on conflict (id) do nothing;
 
 -- Create a public Storage bucket named: appstore-files`;

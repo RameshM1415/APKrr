@@ -8,6 +8,7 @@ import {
   Eye,
   EyeOff,
   ImagePlus,
+  KeyRound,
   Link2,
   Loader2,
   Lock,
@@ -24,7 +25,11 @@ import {
   type NewAppUploadInput,
   type UploadProgressState,
 } from '../types';
-import {SUPABASE_SETUP_SQL} from '../lib/supabaseService';
+import {
+  getAdminPasswordFromSupabase,
+  SUPABASE_SETUP_SQL,
+  updateAdminPasswordInSupabase,
+} from '../lib/supabaseService';
 import {AppImage} from './AppImage';
 
 interface AdminModalProps {
@@ -38,6 +43,7 @@ interface AdminModalProps {
     onProgress: (state: UploadProgressState) => void
   ) => Promise<void>;
   onDeleteApp: (appId: string) => Promise<void>;
+  onNotify?: (title: string, subtitle?: string, variant?: 'success' | 'error') => void;
 }
 
 interface ScreenshotItem {
@@ -64,13 +70,15 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   apps,
   onPublishApp,
   onDeleteApp,
+  onNotify,
 }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [passwordInput, setPasswordInput] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [verifyingAuth, setVerifyingAuth] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<'upload' | 'manage'>('upload');
+  const [activeTab, setActiveTab] = useState<'upload' | 'manage' | 'password'>('upload');
   const [showSqlHelper, setShowSqlHelper] = useState(false);
   const [copiedSql, setCopiedSql] = useState(false);
 
@@ -104,10 +112,31 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [manageError, setManageError] = useState('');
 
+  // Change Password tab state
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [showCurrentPwd, setShowCurrentPwd] = useState(false);
+  const [showNewPwd, setShowNewPwd] = useState(false);
+  const [showConfirmPwd, setShowConfirmPwd] = useState(false);
+  const [updatingPassword, setUpdatingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState('');
+
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setIsAuthenticated(false);
+      setPasswordInput('');
+      setAuthError('');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setPasswordError('');
+      setPasswordSuccess('');
+      return;
+    }
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !uploading) {
+      if (e.key === 'Escape' && !uploading && !updatingPassword) {
         onClose();
       }
     };
@@ -118,18 +147,81 @@ export const AdminModal: React.FC<AdminModalProps> = ({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKey);
     };
-  }, [open, uploading, onClose]);
+  }, [open, uploading, updatingPassword, onClose]);
 
   if (!open) return null;
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (passwordInput === adminPassword) {
-      setIsAuthenticated(true);
-      setAuthError('');
-      setPasswordInput('');
-    } else {
-      setAuthError('Incorrect admin password.');
+    setAuthError('');
+    setVerifyingAuth(true);
+    try {
+      const expectedPassword = isSupabaseReady
+        ? await getAdminPasswordFromSupabase()
+        : adminPassword;
+
+      if (passwordInput === expectedPassword) {
+        setIsAuthenticated(true);
+        setAuthError('');
+        setPasswordInput('');
+      } else {
+        setAuthError('Incorrect admin password.');
+      }
+    } catch {
+      if (passwordInput === adminPassword) {
+        setIsAuthenticated(true);
+        setAuthError('');
+        setPasswordInput('');
+      } else {
+        setAuthError('Incorrect admin password.');
+      }
+    } finally {
+      setVerifyingAuth(false);
+    }
+  };
+
+  const handleChangePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordError('');
+    setPasswordSuccess('');
+
+    if (!currentPassword || !newPassword || !confirmNewPassword) {
+      const msg = 'Please fill in all three password fields.';
+      setPasswordError(msg);
+      onNotify?.('Password update failed', msg, 'error');
+      return;
+    }
+
+    if (newPassword.length < 4) {
+      const msg = 'New password must be at least 4 characters.';
+      setPasswordError(msg);
+      onNotify?.('Password update failed', msg, 'error');
+      return;
+    }
+
+    if (newPassword !== confirmNewPassword) {
+      const msg = 'New password and confirmation do not match.';
+      setPasswordError(msg);
+      onNotify?.('Password update failed', msg, 'error');
+      return;
+    }
+
+    setUpdatingPassword(true);
+    try {
+      await updateAdminPasswordInSupabase(currentPassword, newPassword);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      const successMsg = 'Admin password updated. Use your new password on next login.';
+      setPasswordSuccess(successMsg);
+      onNotify?.('Password updated', successMsg, 'success');
+    } catch (err) {
+      const errMsg =
+        err instanceof Error ? err.message : 'Failed to update admin password.';
+      setPasswordError(errMsg);
+      onNotify?.('Password update failed', errMsg, 'error');
+    } finally {
+      setUpdatingPassword(false);
     }
   };
 
@@ -420,9 +512,17 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
             <button
               type="submit"
-              className="w-full min-h-[46px] rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#041E15] font-display font-bold text-sm transition-all active:scale-[0.98] cursor-pointer"
+              disabled={verifyingAuth}
+              className="w-full min-h-[46px] rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#041E15] font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-60 cursor-pointer"
             >
-              Unlock Dashboard
+              {verifyingAuth ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Verifying...
+                </>
+              ) : (
+                'Unlock Dashboard'
+              )}
             </button>
           </form>
         </div>
@@ -483,30 +583,42 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
         {/* Navigation Tabs */}
         <div className="px-5 sm:px-6 pt-4 shrink-0">
-          <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#0B0F19] border border-white/[0.07]">
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#0B0F19] border border-white/[0.07]">
             <button
               type="button"
               onClick={() => setActiveTab('upload')}
-              className={`min-h-[42px] rounded-xl text-sm font-display font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+              className={`min-h-[42px] px-2 rounded-xl text-xs sm:text-sm font-display font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
                 activeTab === 'upload'
                   ? 'bg-[#10B981] text-[#041E15]'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              <Plus className="w-4 h-4" />
-              Publish New App
+              <Plus className="w-4 h-4 shrink-0" />
+              <span className="truncate">Publish New App</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('manage')}
-              className={`min-h-[42px] rounded-xl text-sm font-display font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+              className={`min-h-[42px] px-2 rounded-xl text-xs sm:text-sm font-display font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
                 activeTab === 'manage'
                   ? 'bg-[#10B981] text-[#041E15]'
                   : 'text-slate-300 hover:text-white'
               }`}
             >
-              <Database className="w-4 h-4" />
-              Manage Apps ({apps.length})
+              <Database className="w-4 h-4 shrink-0" />
+              <span className="truncate">Manage Apps ({apps.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('password')}
+              className={`min-h-[42px] px-2 rounded-xl text-xs sm:text-sm font-display font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
+                activeTab === 'password'
+                  ? 'bg-[#10B981] text-[#041E15]'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <KeyRound className="w-4 h-4 shrink-0" />
+              <span className="truncate">Change Password</span>
             </button>
           </div>
         </div>
@@ -905,7 +1017,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                 )}
               </button>
             </form>
-          ) : (
+          ) : activeTab === 'manage' ? (
             <div className="space-y-3">
               {manageError && (
                 <p className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3.5 py-2.5">
@@ -975,6 +1087,151 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                 ))
               )}
             </div>
+          ) : (
+            <form onSubmit={handleChangePasswordSubmit} className="max-w-md mx-auto space-y-4 py-2">
+              <div>
+                <h3 className="font-display text-base font-bold text-white">
+                  Update Admin Password
+                </h3>
+                <p className="text-xs text-slate-400 mt-1">
+                  Stored in Supabase <span className="font-mono text-slate-300">admin_settings</span> (row id = 1) and required on your next admin login.
+                </p>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="current-admin-password"
+                  className="block text-xs font-medium text-slate-300 mb-1.5"
+                >
+                  Current Password *
+                </label>
+                <div className="relative">
+                  <input
+                    id="current-admin-password"
+                    type={showCurrentPwd ? 'text' : 'password'}
+                    required
+                    value={currentPassword}
+                    onChange={(e) => {
+                      setCurrentPassword(e.target.value);
+                      if (passwordError) setPasswordError('');
+                      if (passwordSuccess) setPasswordSuccess('');
+                    }}
+                    placeholder="Enter current password"
+                    className="w-full h-11 rounded-xl bg-[#0B0F19] border border-white/[0.1] pl-3.5 pr-11 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrentPwd((prev) => !prev)}
+                    aria-label={showCurrentPwd ? 'Hide current password' : 'Show current password'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"
+                  >
+                    {showCurrentPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="new-admin-password"
+                  className="block text-xs font-medium text-slate-300 mb-1.5"
+                >
+                  New Password *
+                </label>
+                <div className="relative">
+                  <input
+                    id="new-admin-password"
+                    type={showNewPwd ? 'text' : 'password'}
+                    required
+                    minLength={4}
+                    value={newPassword}
+                    onChange={(e) => {
+                      setNewPassword(e.target.value);
+                      if (passwordError) setPasswordError('');
+                      if (passwordSuccess) setPasswordSuccess('');
+                    }}
+                    placeholder="Minimum 4 characters"
+                    className="w-full h-11 rounded-xl bg-[#0B0F19] border border-white/[0.1] pl-3.5 pr-11 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPwd((prev) => !prev)}
+                    aria-label={showNewPwd ? 'Hide new password' : 'Show new password'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"
+                  >
+                    {showNewPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="confirm-admin-password"
+                  className="block text-xs font-medium text-slate-300 mb-1.5"
+                >
+                  Confirm New Password *
+                </label>
+                <div className="relative">
+                  <input
+                    id="confirm-admin-password"
+                    type={showConfirmPwd ? 'text' : 'password'}
+                    required
+                    minLength={4}
+                    value={confirmNewPassword}
+                    onChange={(e) => {
+                      setConfirmNewPassword(e.target.value);
+                      if (passwordError) setPasswordError('');
+                      if (passwordSuccess) setPasswordSuccess('');
+                    }}
+                    placeholder="Re-enter new password"
+                    className="w-full h-11 rounded-xl bg-[#0B0F19] border border-white/[0.1] pl-3.5 pr-11 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPwd((prev) => !prev)}
+                    aria-label={showConfirmPwd ? 'Hide confirm password' : 'Show confirm password'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"
+                  >
+                    {showConfirmPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {passwordError && (
+                <p
+                  className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3.5 py-2.5"
+                  role="alert"
+                >
+                  {passwordError}
+                </p>
+              )}
+
+              {passwordSuccess && (
+                <p
+                  className="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-3.5 py-2.5"
+                  role="status"
+                >
+                  {passwordSuccess}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={updatingPassword}
+                className="w-full min-h-[48px] rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#041E15] font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all active:scale-[0.985] disabled:opacity-60 cursor-pointer"
+              >
+                {updatingPassword ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Updating Password...
+                  </>
+                ) : (
+                  <>
+                    <KeyRound className="w-4 h-4 stroke-[2.4]" />
+                    Update Password
+                  </>
+                )}
+              </button>
+            </form>
           )}
         </div>
       </div>
