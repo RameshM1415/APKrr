@@ -17,12 +17,14 @@ interface AppDetailModalProps {
   app: AppItem | null;
   onClose: () => void;
   onDownload: (app: AppItem) => void;
+  showInstallGuide?: boolean;
 }
 
 export const AppDetailModal: React.FC<AppDetailModalProps> = ({
   app,
   onClose,
   onDownload,
+  showInstallGuide = true,
 }) => {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -177,12 +179,14 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
               </span>
             </button>
 
-            <div className="flex items-start gap-2.5 rounded-xl bg-[#0B0F19]/80 border border-white/[0.08] px-3.5 py-3 text-xs leading-relaxed text-slate-300">
-              <Info className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
-              <p>
-                Tap &apos;Download Anyway&apos; if browser warns, then allow &apos;Install from Unknown Sources&apos;
-              </p>
-            </div>
+            {showInstallGuide && (
+              <div className="flex items-start gap-2.5 rounded-xl bg-[#0B0F19]/80 border border-white/[0.08] px-3.5 py-3 text-xs leading-relaxed text-slate-300">
+                <Info className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+                <p>
+                  Tap &apos;Download Anyway&apos; if browser warns, then allow &apos;Install from Unknown Sources&apos;
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Horizontal Screenshot Gallery */}

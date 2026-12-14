@@ -5,6 +5,7 @@ import {
   Download,
   RefreshCw,
   Search,
+  Settings,
   Smartphone,
   Store,
   WifiOff,
@@ -19,6 +20,7 @@ import {
 } from './lib/supabaseService';
 import {useOnlineStatus, usePWAInstall} from './hooks/usePWAInstall';
 import {useDownloadManager} from './hooks/useDownloadManager';
+import {useUserSettings} from './hooks/useUserSettings';
 import {
   FILTER_CATEGORIES,
   type AppItem,
@@ -32,6 +34,8 @@ import {AppDetailModal} from './components/AppDetailModal';
 import {AdminModal} from './components/AdminModal';
 import {InstallGuideModal} from './components/InstallGuideModal';
 import {DownloadsView} from './components/DownloadsView';
+import {SettingsView} from './components/SettingsView';
+import {MadeInIndiaBadge} from './components/MadeInIndiaBadge';
 
 interface ToastNotice {
   id: number;
@@ -47,7 +51,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
-  const [activeNav, setActiveNav] = useState<'store' | 'downloads'>('store');
+  const [activeNav, setActiveNav] = useState<'store' | 'downloads' | 'settings'>('store');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<FilterCategory>('All');
   const [selectedApp, setSelectedApp] = useState<AppItem | null>(null);
@@ -58,6 +62,7 @@ export default function App() {
 
   const {isInstallable, isInstalled, isIOS, install} = usePWAInstall();
   const isOnline = useOnlineStatus();
+  const {settings, updateSettings} = useUserSettings();
 
   // Secret 5-tap within 2 seconds detector on header logo/title
   const tapTimestampsRef = useRef<number[]>([]);
@@ -86,7 +91,7 @@ export default function App() {
     dismissActiveDownload,
     removeFromHistory,
     clearHistory,
-  } = useDownloadManager(showToast);
+  } = useDownloadManager(showToast, {autoSaveHistory: settings.autoSaveHistory});
 
   const downloadsBadgeCount =
     downloadingCount > 0 ? downloadingCount : downloadHistory.length;
@@ -301,6 +306,15 @@ export default function App() {
             onClearHistory={clearHistory}
             onBrowseStore={() => setActiveNav('store')}
           />
+        ) : activeNav === 'settings' ? (
+          <SettingsView
+            settings={settings}
+            onUpdateSettings={updateSettings}
+            downloadHistoryCount={downloadHistory.length}
+            onClearHistory={clearHistory}
+            onRefreshCatalog={loadCatalog}
+            onNotify={showToast}
+          />
         ) : (
           <>
         {fetchError && (
@@ -406,13 +420,18 @@ export default function App() {
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+            <div
+              className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${
+                settings.compactView ? 'gap-2.5' : 'gap-3.5 sm:gap-4'
+              }`}
+            >
               {filteredApps.map((app) => (
                 <AppCard
                   key={app.id}
                   app={app}
                   onSelect={setSelectedApp}
                   onDownload={handleDownloadApk}
+                  compact={settings.compactView}
                 />
               ))}
             </div>
@@ -424,18 +443,21 @@ export default function App() {
 
       {/* Quiet Clean Footer (spaced cleanly above fixed bottom navigation) */}
       <footer className="border-t border-white/[0.06] pt-6 pb-24 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <p className="font-display text-slate-400 font-semibold">APKrr</p>
-          <p>Direct Android APK distribution · Verify signatures before installing.</p>
+        <div className="max-w-7xl mx-auto flex flex-col items-center gap-3 text-xs text-slate-500 text-center">
+          <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p className="font-display text-slate-400 font-semibold">APKrr</p>
+            <p>Direct Android APK distribution · Verify signatures before installing.</p>
+          </div>
+          <MadeInIndiaBadge className="pt-1" />
         </div>
       </footer>
 
-      {/* Fixed Bottom Navigation Bar (Home / Store & Downloads) */}
+      {/* Fixed Bottom Navigation Bar (3 Tabs: Home / Store, Downloads, Settings) */}
       <nav
         aria-label="Primary navigation"
         className="fixed bottom-0 left-0 right-0 z-30 h-16 bg-[#0B0F19]/92 backdrop-blur-xl border-t border-white/[0.08]"
       >
-        <div className="max-w-md mx-auto h-full grid grid-cols-2 px-3">
+        <div className="max-w-lg mx-auto h-full grid grid-cols-3 px-2">
           <button
             type="button"
             onClick={() => setActiveNav('store')}
@@ -486,6 +508,25 @@ export default function App() {
               Downloads
             </span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveNav('settings')}
+            aria-current={activeNav === 'settings' ? 'page' : undefined}
+            className={`flex flex-col items-center justify-center gap-1 min-h-[44px] rounded-xl transition-colors cursor-pointer ${
+              activeNav === 'settings'
+                ? 'text-[#10B981]'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Settings
+              className={`w-5 h-5 ${activeNav === 'settings' ? 'stroke-[2.4]' : 'stroke-[1.9]'}`}
+              aria-hidden="true"
+            />
+            <span className="text-[11px] font-display font-semibold tracking-tight whitespace-nowrap">
+              Settings
+            </span>
+          </button>
         </div>
       </nav>
 
@@ -494,6 +535,7 @@ export default function App() {
         app={selectedApp}
         onClose={() => setSelectedApp(null)}
         onDownload={handleDownloadApk}
+        showInstallGuide={settings.showInstallGuide}
       />
 
       {/* Secret 5-Tap Admin Panel Modal */}

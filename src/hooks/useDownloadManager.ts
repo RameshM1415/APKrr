@@ -75,8 +75,10 @@ function loadHistoryFromStorage(): DownloadHistoryItem[] {
 }
 
 export function useDownloadManager(
-  onNotify: (title: string, subtitle?: string, variant?: 'success' | 'error') => void
+  onNotify: (title: string, subtitle?: string, variant?: 'success' | 'error') => void,
+  options?: {autoSaveHistory?: boolean}
 ) {
+  const autoSaveHistory = options?.autoSaveHistory ?? true;
   const [activeDownloads, setActiveDownloads] = useState<ActiveDownloadItem[]>([]);
   const [history, setHistory] = useState<DownloadHistoryItem[]>(() =>
     loadHistoryFromStorage()
@@ -102,6 +104,7 @@ export function useDownloadManager(
 
   const recordHistory = useCallback(
     (target: DownloadTarget, resolvedBytes?: number | null) => {
+      if (!autoSaveHistory) return;
       const entry: DownloadHistoryItem = {
         id: `hist-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         appId: target.id,
@@ -117,7 +120,7 @@ export function useDownloadManager(
       };
       setHistory((prev) => [entry, ...prev].slice(0, 100));
     },
-    []
+    [autoSaveHistory]
   );
 
   const startDownload = useCallback(
