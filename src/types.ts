@@ -56,3 +56,37 @@ export interface UploadProgressState {
   percent: number;
   label: string;
 }
+
+export type DownloadStatus =
+  | 'downloading'
+  | 'completed'
+  | 'direct'
+  | 'cancelled'
+  | 'error';
+
+export interface ActiveDownloadItem {
+  downloadId: string;
+  appId: string;
+  name: string;
+  version: string;
+  sizeLabel: string;
+  icon_url: string;
+  apk_url: string;
+  loadedBytes: number;
+  totalBytes: number | null;
+  percent: number;
+  status: DownloadStatus;
+  statusNote?: string;
+  startedAt: string;
+}
+
+export interface DownloadHistoryItem {
+  id: string;
+  appId: string;
+  name: string;
+  version: string;
+  size: string;
+  icon_url: string;
+  apk_url: string;
+  downloadedAt: string;
+}

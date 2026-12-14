@@ -6,6 +6,7 @@ import {
   RefreshCw,
   Search,
   Smartphone,
+  Store,
   WifiOff,
   X,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ import {
   publishAppToSupabase,
 } from './lib/supabaseService';
 import {useOnlineStatus, usePWAInstall} from './hooks/usePWAInstall';
+import {useDownloadManager} from './hooks/useDownloadManager';
 import {
   FILTER_CATEGORIES,
   type AppItem,
@@ -29,6 +31,7 @@ import {AppCard, AppCardSkeleton} from './components/AppCard';
 import {AppDetailModal} from './components/AppDetailModal';
 import {AdminModal} from './components/AdminModal';
 import {InstallGuideModal} from './components/InstallGuideModal';
+import {DownloadsView} from './components/DownloadsView';
 
 interface ToastNotice {
   id: number;
@@ -44,6 +47,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
+  const [activeNav, setActiveNav] = useState<'store' | 'downloads'>('store');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<FilterCategory>('All');
   const [selectedApp, setSelectedApp] = useState<AppItem | null>(null);
@@ -71,6 +75,21 @@ export default function App() {
     },
     []
   );
+
+  const {
+    activeDownloads,
+    downloadingCount,
+    history: downloadHistory,
+    startDownload,
+    cancelDownload,
+    retryDownload,
+    dismissActiveDownload,
+    removeFromHistory,
+    clearHistory,
+  } = useDownloadManager(showToast);
+
+  const downloadsBadgeCount =
+    downloadingCount > 0 ? downloadingCount : downloadHistory.length;
 
   const loadCatalog = useCallback(async () => {
     setLoading(true);
@@ -125,33 +144,9 @@ export default function App() {
 
   const handleDownloadApk = useCallback(
     (app: AppItem) => {
-      const cleanUrl = app.apk_url.trim();
-      const hasRealApk =
-        cleanUrl.startsWith('https://') ||
-        cleanUrl.startsWith('http://') ||
-        cleanUrl.startsWith('blob:');
-
-      if (hasRealApk) {
-        const link = document.createElement('a');
-        link.href = cleanUrl;
-        link.download = `${app.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-v${app.version}.apk`;
-        link.rel = 'noopener noreferrer';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        showToast(
-          `Downloading ${app.name} v${app.version}`,
-          "Tap 'Download Anyway' if warned, then allow 'Install from Unknown Sources'."
-        );
-      } else {
-        showToast(
-          `${app.name} v${app.version} (${app.size})`,
-          'Demo listing — publish an app with a direct GitHub Release APK URL to enable downloads.'
-        );
-      }
+      void startDownload(app);
     },
-    [showToast]
+    [startDownload]
   );
 
   const handlePublishApp = async (
@@ -196,20 +191,20 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#0B0F19] text-slate-100 flex flex-col">
-      {/* Sticky Top Header (compact height, 3 balanced zones) */}
-      <header className="sticky top-0 z-30 h-16 bg-[#0B0F19]/88 backdrop-blur-xl border-b border-white/[0.07]">
-        <div className="max-w-7xl mx-auto h-full px-3.5 sm:px-6 flex items-center justify-between gap-2.5 sm:gap-6">
+      {/* Sticky Top Header */}
+      <header className="sticky top-0 z-30 h-14 sm:h-16 bg-[#0B0F19]/88 backdrop-blur-xl border-b border-white/[0.07]">
+        <div className="max-w-7xl mx-auto h-full px-3.5 sm:px-6 flex items-center justify-between gap-2 sm:gap-5">
           {/* Brand Logo + Name (5 taps within 2s unlocks Admin Panel) */}
           <button
             type="button"
             onClick={handleBrandTap}
-            className="flex items-center gap-2.5 min-h-[44px] pr-1 rounded-xl select-none shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            className="flex items-center gap-2 sm:gap-2.5 min-h-[44px] pr-1 rounded-xl select-none shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             aria-label="APKrr Home"
           >
-            <div className="w-9 h-9 rounded-xl bg-[#131B2E] border border-white/[0.1] flex items-center justify-center shrink-0">
-              <Download className="w-5 h-5 text-[#10B981] stroke-[2.5]" aria-hidden="true" />
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#131B2E] border border-white/[0.1] flex items-center justify-center shrink-0">
+              <Download className="w-4 h-4 sm:w-5 sm:h-5 text-[#10B981] stroke-[2.5]" aria-hidden="true" />
             </div>
-            <span className="font-display text-lg font-extrabold tracking-tight text-white whitespace-nowrap">
+            <span className="font-display text-base sm:text-lg font-extrabold tracking-tight text-white whitespace-nowrap">
               APKrr
             </span>
           </button>
@@ -221,16 +216,21 @@ export default function App() {
             </label>
             <div className="relative">
               <Search
-                className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-slate-400 absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
                 id="store-search"
                 type="search"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  if (activeNav !== 'store') {
+                    setActiveNav('store');
+                  }
+                }}
                 placeholder="Search APKs, games, tools..."
-                className="w-full h-10 sm:h-11 rounded-xl bg-[#131B2E] border border-white/[0.08] pl-10 pr-9 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500/70 transition-colors"
+                className="w-full h-10 sm:h-11 rounded-xl bg-[#131B2E] border border-white/[0.08] pl-9 sm:pl-10 pr-8 sm:pr-9 text-sm text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-emerald-500/70 transition-colors"
               />
               {searchQuery && (
                 <button
@@ -245,23 +245,64 @@ export default function App() {
             </div>
           </div>
 
-          {/* Primary PWA Install Action */}
-          {!isInstalled && (
+          {/* Right Header Controls: Downloads Icon + Badge & Install App */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={handleInstallClick}
-              className="min-h-[40px] sm:min-h-[42px] px-3 sm:px-4 rounded-xl bg-[#131B2E] hover:bg-[#1A2540] border border-emerald-500/35 text-emerald-400 font-display font-semibold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={() => setActiveNav(activeNav === 'downloads' ? 'store' : 'downloads')}
+              aria-label={`Downloads${downloadsBadgeCount > 0 ? ` (${downloadsBadgeCount})` : ''}`}
+              title="Downloads"
+              className={`relative min-h-[40px] min-w-[40px] sm:min-h-[42px] sm:min-w-[42px] flex items-center justify-center rounded-xl border transition-all active:scale-95 cursor-pointer ${
+                activeNav === 'downloads'
+                  ? 'bg-[#10B981]/15 border-emerald-500/50 text-emerald-400'
+                  : 'bg-[#131B2E] border-white/[0.08] text-slate-300 hover:text-white hover:border-white/20'
+              }`}
             >
-              <Smartphone className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">Install App</span>
-              <span className="sm:hidden">Install</span>
+              <Download className="w-4 h-4 sm:w-[18px] sm:h-[18px]" aria-hidden="true" />
+              {downloadsBadgeCount > 0 && (
+                <span
+                  className={`absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full text-[10px] font-mono font-bold tabular-nums flex items-center justify-center border-2 border-[#0B0F19] ${
+                    downloadingCount > 0
+                      ? 'bg-[#10B981] text-[#041E15]'
+                      : 'bg-slate-200 text-[#0B0F19]'
+                  }`}
+                >
+                  {downloadsBadgeCount > 99 ? '99+' : downloadsBadgeCount}
+                </span>
+              )}
             </button>
-          )}
+
+            {!isInstalled && (
+              <button
+                type="button"
+                onClick={handleInstallClick}
+                className="min-h-[40px] sm:min-h-[42px] px-2.5 sm:px-4 rounded-xl bg-[#131B2E] hover:bg-[#1A2540] border border-emerald-500/35 text-emerald-400 font-display font-semibold text-xs sm:text-sm inline-flex items-center gap-1.5 transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Smartphone className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">Install App</span>
+                <span className="sm:hidden">Install</span>
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-14 space-y-7 sm:space-y-9">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-10 space-y-7 sm:space-y-9">
+        {activeNav === 'downloads' ? (
+          <DownloadsView
+            activeDownloads={activeDownloads}
+            history={downloadHistory}
+            onCancelDownload={cancelDownload}
+            onRetryDownload={retryDownload}
+            onDismissActive={dismissActiveDownload}
+            onDownloadAgain={(target) => void startDownload(target)}
+            onRemoveHistory={removeFromHistory}
+            onClearHistory={clearHistory}
+            onBrowseStore={() => setActiveNav('store')}
+          />
+        ) : (
+          <>
         {fetchError && (
           <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#131B2E] border border-amber-500/30 px-4 py-3 text-xs sm:text-sm text-amber-200">
             <span>{fetchError}</span>
@@ -377,15 +418,76 @@ export default function App() {
             </div>
           )}
         </section>
+          </>
+        )}
       </main>
 
-      {/* Quiet Clean Footer */}
-      <footer className="border-t border-white/[0.06] py-6 px-4 sm:px-6">
+      {/* Quiet Clean Footer (spaced cleanly above fixed bottom navigation) */}
+      <footer className="border-t border-white/[0.06] pt-6 pb-24 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
           <p className="font-display text-slate-400 font-semibold">APKrr</p>
           <p>Direct Android APK distribution · Verify signatures before installing.</p>
         </div>
       </footer>
+
+      {/* Fixed Bottom Navigation Bar (Home / Store & Downloads) */}
+      <nav
+        aria-label="Primary navigation"
+        className="fixed bottom-0 left-0 right-0 z-30 h-16 bg-[#0B0F19]/92 backdrop-blur-xl border-t border-white/[0.08]"
+      >
+        <div className="max-w-md mx-auto h-full grid grid-cols-2 px-3">
+          <button
+            type="button"
+            onClick={() => setActiveNav('store')}
+            aria-current={activeNav === 'store' ? 'page' : undefined}
+            className={`flex flex-col items-center justify-center gap-1 min-h-[44px] rounded-xl transition-colors cursor-pointer ${
+              activeNav === 'store'
+                ? 'text-[#10B981]'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Store
+              className={`w-5 h-5 ${activeNav === 'store' ? 'stroke-[2.4]' : 'stroke-[1.9]'}`}
+              aria-hidden="true"
+            />
+            <span className="text-[11px] font-display font-semibold tracking-tight whitespace-nowrap">
+              Home / Store
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveNav('downloads')}
+            aria-current={activeNav === 'downloads' ? 'page' : undefined}
+            className={`relative flex flex-col items-center justify-center gap-1 min-h-[44px] rounded-xl transition-colors cursor-pointer ${
+              activeNav === 'downloads'
+                ? 'text-[#10B981]'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <span className="relative inline-flex items-center justify-center">
+              <Download
+                className={`w-5 h-5 ${activeNav === 'downloads' ? 'stroke-[2.4]' : 'stroke-[1.9]'}`}
+                aria-hidden="true"
+              />
+              {downloadsBadgeCount > 0 && (
+                <span
+                  className={`absolute -top-1.5 -right-3.5 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-mono font-bold tabular-nums flex items-center justify-center border-2 border-[#0B0F19] ${
+                    downloadingCount > 0
+                      ? 'bg-[#10B981] text-[#041E15]'
+                      : 'bg-slate-200 text-[#0B0F19]'
+                  }`}
+                >
+                  {downloadsBadgeCount > 99 ? '99+' : downloadsBadgeCount}
+                </span>
+              )}
+            </span>
+            <span className="text-[11px] font-display font-semibold tracking-tight whitespace-nowrap">
+              Downloads
+            </span>
+          </button>
+        </div>
+      </nav>
 
       {/* App Details Modal */}
       <AppDetailModal
@@ -418,7 +520,7 @@ export default function App() {
         <div
           role={toast.variant === 'error' ? 'alert' : 'status'}
           aria-live="polite"
-          className={`fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-5 sm:max-w-sm z-[70] rounded-2xl bg-[#131B2E] border px-4 py-3.5 shadow-2xl flex items-start gap-3 ${
+          className={`fixed bottom-20 inset-x-4 sm:inset-x-auto sm:right-5 sm:max-w-sm z-[70] rounded-2xl bg-[#131B2E] border px-4 py-3.5 shadow-2xl flex items-start gap-3 ${
             toast.variant === 'error' ? 'border-rose-500/45' : 'border-emerald-500/35'
           }`}
         >
@@ -448,7 +550,7 @@ export default function App() {
       {!isOnline && (
         <div
           role="status"
-          className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 rounded-xl bg-amber-500/95 text-slate-950 px-3.5 py-2 text-xs font-semibold shadow-lg"
+          className="fixed bottom-20 left-4 z-40 inline-flex items-center gap-2 rounded-xl bg-amber-500/95 text-slate-950 px-3.5 py-2 text-xs font-semibold shadow-lg"
         >
           <WifiOff className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Offline mode — showing cached catalog</span>
