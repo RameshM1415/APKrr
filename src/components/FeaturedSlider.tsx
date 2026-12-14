@@ -48,7 +48,7 @@ export const FeaturedSlider: React.FC<FeaturedSliderProps> = ({
   return (
     <section aria-label="Featured applications" className="relative">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-100">
+        <h2 className="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Featured Releases
         </h2>
         {apps.length > 1 && (
@@ -57,7 +57,7 @@ export const FeaturedSlider: React.FC<FeaturedSliderProps> = ({
               type="button"
               onClick={() => scrollToSlide(activeIndex === 0 ? apps.length - 1 : activeIndex - 1)}
               aria-label="Previous featured app"
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-[#131B2E] border border-white/[0.08] text-slate-300 hover:text-white hover:border-white/20 transition-colors active:scale-95 cursor-pointer"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-white dark:bg-[#131B2E] border border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300 dark:hover:border-white/20 transition-colors active:scale-95 cursor-pointer"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
@@ -65,7 +65,7 @@ export const FeaturedSlider: React.FC<FeaturedSliderProps> = ({
               type="button"
               onClick={() => scrollToSlide((activeIndex + 1) % apps.length)}
               aria-label="Next featured app"
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-[#131B2E] border border-white/[0.08] text-slate-300 hover:text-white hover:border-white/20 transition-colors active:scale-95 cursor-pointer"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl bg-white dark:bg-[#131B2E] border border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:border-slate-300 dark:hover:border-white/20 transition-colors active:scale-95 cursor-pointer"
             >
               <ChevronRight className="w-5 h-5" />
             </button>
@@ -75,7 +75,7 @@ export const FeaturedSlider: React.FC<FeaturedSliderProps> = ({
 
       <div
         ref={scrollRef}
-        className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar rounded-3xl border border-white/[0.08] bg-[#131B2E]"
+        className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar rounded-3xl border border-slate-200/90 dark:border-white/[0.08] bg-slate-900 dark:bg-[#131B2E] shadow-md shadow-slate-900/5 dark:shadow-none"
       >
         {apps.map((app) => (
           <article
@@ -166,7 +166,7 @@ export const FeaturedSlider: React.FC<FeaturedSliderProps> = ({
               className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
                 index === activeIndex
                   ? 'w-7 bg-[#10B981]'
-                  : 'w-2 bg-slate-700 hover:bg-slate-500'
+                  : 'w-2 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-500'
               }`}
             />
           ))}
@@ -178,17 +178,17 @@ export const FeaturedSlider: React.FC<FeaturedSliderProps> = ({
 
 export const FeaturedSliderSkeleton: React.FC = () => (
   <div className="space-y-3" aria-hidden="true">
-    <div className="h-6 w-44 rounded-lg bg-[#131B2E] animate-pulse" />
-    <div className="h-[230px] sm:h-[300px] lg:h-[340px] w-full rounded-3xl bg-[#131B2E] border border-white/[0.06] animate-pulse p-6 flex items-end justify-between">
+    <div className="h-6 w-44 rounded-lg bg-slate-200 dark:bg-[#131B2E] animate-pulse" />
+    <div className="h-[230px] sm:h-[300px] lg:h-[340px] w-full rounded-3xl bg-white dark:bg-[#131B2E] border border-slate-200 dark:border-white/[0.06] animate-pulse p-6 flex items-end justify-between">
       <div className="flex items-center gap-4">
-        <div className="w-16 h-16 rounded-2xl bg-slate-800/80" />
+        <div className="w-16 h-16 rounded-2xl bg-slate-200 dark:bg-slate-800/80" />
         <div className="space-y-2.5">
-          <div className="h-3.5 w-36 rounded bg-slate-800/80" />
-          <div className="h-6 w-56 rounded bg-slate-800/80" />
-          <div className="h-4 w-72 max-w-[60vw] rounded bg-slate-800/60" />
+          <div className="h-3.5 w-36 rounded bg-slate-200 dark:bg-slate-800/80" />
+          <div className="h-6 w-56 rounded bg-slate-200 dark:bg-slate-800/80" />
+          <div className="h-4 w-72 max-w-[60vw] rounded bg-slate-200/80 dark:bg-slate-800/60" />
         </div>
       </div>
-      <div className="hidden sm:block h-11 w-28 rounded-xl bg-slate-800/80" />
+      <div className="hidden sm:block h-11 w-28 rounded-xl bg-slate-200 dark:bg-slate-800/80" />
     </div>
   </div>
 );

@@ -20,12 +20,12 @@ export const AppImage: React.FC<AppImageProps> = ({
     const initial = (fallbackLabel || alt || 'A').trim().charAt(0).toUpperCase();
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#18243D] to-[#0E1526] text-emerald-400 select-none ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 dark:from-[#18243D] dark:to-[#0E1526] text-emerald-600 dark:text-emerald-400 select-none ${className}`}
         role="img"
         aria-label={alt}
       >
         <Package className="w-6 h-6 opacity-80" aria-hidden="true" />
-        <span className="mt-1 text-xs font-display font-bold tracking-tight text-slate-300">
+        <span className="mt-1 text-xs font-display font-bold tracking-tight text-slate-700 dark:text-slate-300">
           {initial}
         </span>
       </div>

@@ -435,7 +435,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
   if (!isAuthenticated) {
     return (
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
         onClick={onClose}
         role="dialog"
         aria-modal="true"
@@ -443,21 +443,21 @@ export const AdminModal: React.FC<AdminModalProps> = ({
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-sm rounded-3xl bg-[#131B2E] border border-white/[0.1] p-6 shadow-2xl"
+          className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#131B2E] border border-slate-200 dark:border-white/[0.1] p-6 shadow-2xl"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <div className="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                 <Lock className="w-5 h-5" />
               </div>
               <div>
                 <h2
                   id="admin-login-title"
-                  className="font-display text-lg font-bold text-white"
+                  className="font-display text-lg font-bold text-slate-900 dark:text-white"
                 >
                   Admin Access
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   Enter store administrator password
                 </p>
               </div>
@@ -467,7 +467,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close admin login"
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -477,7 +477,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
             <div>
               <label
                 htmlFor="admin-password-input"
-                className="block text-xs font-medium text-slate-300 mb-1.5"
+                className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
               >
                 Password
               </label>
@@ -492,19 +492,19 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                   }}
                   autoFocus
                   placeholder="Enter admin password"
-                  className="w-full h-12 rounded-xl bg-[#0B0F19] border border-white/[0.1] pl-4 pr-11 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                  className="w-full h-12 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.1] pl-4 pr-11 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-[#0B0F19] focus:border-emerald-500"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
               {authError && (
-                <p className="mt-2 text-xs text-rose-400" role="alert">
+                <p className="mt-2 text-xs text-rose-600 dark:text-rose-400" role="alert">
                   {authError}
                 </p>
               )}
@@ -513,7 +513,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
             <button
               type="submit"
               disabled={verifyingAuth}
-              className="w-full min-h-[46px] rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#041E15] font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-60 cursor-pointer"
+              className="w-full min-h-[46px] rounded-xl bg-[#10B981] hover:bg-emerald-500 dark:hover:bg-emerald-400 text-[#041E15] font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-60 cursor-pointer"
             >
               {verifyingAuth ? (
                 <>
@@ -532,7 +532,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm sm:p-4"
       onClick={() => !uploading && onClose()}
       role="dialog"
       aria-modal="true"
@@ -540,18 +540,18 @@ export const AdminModal: React.FC<AdminModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-3xl max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#131B2E] border border-white/[0.1] shadow-2xl overflow-hidden"
+        className="w-full sm:max-w-3xl max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#131B2E] border border-slate-200 dark:border-white/[0.1] shadow-2xl overflow-hidden"
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-white/[0.08] shrink-0">
+        <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-white/[0.08] shrink-0">
           <div>
             <h2
               id="admin-dashboard-title"
-              className="font-display text-lg sm:text-xl font-bold text-white"
+              className="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white"
             >
               Admin Dashboard
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {isSupabaseReady
                 ? 'Connected to Supabase apps table · Direct GitHub Releases APK hosting ready'
                 : 'Local Preview Mode — Paste SUPABASE_URL & SUPABASE_ANON_KEY in App.tsx to persist'}
@@ -564,7 +564,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               onClick={() => setIsAuthenticated(false)}
               disabled={uploading}
               title="Lock Admin Panel"
-              className="min-h-[40px] px-3 rounded-xl border border-white/[0.08] text-xs font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="min-h-[40px] px-3 rounded-xl border border-slate-200 dark:border-white/[0.08] text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Lock</span>
@@ -574,7 +574,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               onClick={onClose}
               disabled={uploading}
               aria-label="Close admin panel"
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer disabled:opacity-50"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] cursor-pointer disabled:opacity-50"
             >
               <X className="w-5 h-5" />
             </button>
@@ -583,14 +583,14 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
         {/* Navigation Tabs */}
         <div className="px-5 sm:px-6 pt-4 shrink-0">
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#0B0F19] border border-white/[0.07]">
+          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.07]">
             <button
               type="button"
               onClick={() => setActiveTab('upload')}
               className={`min-h-[42px] px-2 rounded-xl text-xs sm:text-sm font-display font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
                 activeTab === 'upload'
                   ? 'bg-[#10B981] text-[#041E15]'
-                  : 'text-slate-300 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
               }`}
             >
               <Plus className="w-4 h-4 shrink-0" />
@@ -602,7 +602,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               className={`min-h-[42px] px-2 rounded-xl text-xs sm:text-sm font-display font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
                 activeTab === 'manage'
                   ? 'bg-[#10B981] text-[#041E15]'
-                  : 'text-slate-300 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
               }`}
             >
               <Database className="w-4 h-4 shrink-0" />
@@ -614,7 +614,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               className={`min-h-[42px] px-2 rounded-xl text-xs sm:text-sm font-display font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
                 activeTab === 'password'
                   ? 'bg-[#10B981] text-[#041E15]'
-                  : 'text-slate-300 hover:text-white'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
               }`}
             >
               <KeyRound className="w-4 h-4 shrink-0" />
@@ -626,17 +626,17 @@ export const AdminModal: React.FC<AdminModalProps> = ({
         {/* Scrollable Content */}
         <div className="overflow-y-auto px-5 sm:px-6 py-5 space-y-5">
           {!isSupabaseReady && (
-            <div className="rounded-2xl bg-[#0B0F19]/90 border border-white/[0.08] p-4">
+            <div className="rounded-2xl bg-slate-50 dark:bg-[#0B0F19]/90 border border-slate-200 dark:border-white/[0.08] p-4">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs text-slate-300">
-                  Demo mode active. Add <span className="font-mono text-emerald-400">SUPABASE_URL</span> and{' '}
-                  <span className="font-mono text-emerald-400">SUPABASE_ANON_KEY</span> at the top of{' '}
-                  <span className="font-mono text-slate-200">src/App.tsx</span> to save into Supabase.
+                <p className="text-xs text-slate-600 dark:text-slate-300">
+                  Demo mode active. Add <span className="font-mono text-emerald-700 dark:text-emerald-400">SUPABASE_URL</span> and{' '}
+                  <span className="font-mono text-emerald-700 dark:text-emerald-400">SUPABASE_ANON_KEY</span> at the top of{' '}
+                  <span className="font-mono text-slate-900 dark:text-slate-200">src/App.tsx</span> to save into Supabase.
                 </p>
                 <button
                   type="button"
                   onClick={() => setShowSqlHelper((prev) => !prev)}
-                  className="text-xs font-medium text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                  className="text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   SQL Schema
                   {showSqlHelper ? (
@@ -648,13 +648,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               </div>
               {showSqlHelper && (
                 <div className="mt-3 relative">
-                  <pre className="p-3 rounded-xl bg-[#070A12] border border-white/[0.06] text-[11px] font-mono text-slate-300 overflow-x-auto leading-relaxed">
+                  <pre className="p-3 rounded-xl bg-slate-900 dark:bg-[#070A12] border border-slate-200 dark:border-white/[0.06] text-[11px] font-mono text-slate-200 dark:text-slate-300 overflow-x-auto leading-relaxed">
                     {SUPABASE_SETUP_SQL}
                   </pre>
                   <button
                     type="button"
                     onClick={handleCopySql}
-                    className="absolute top-2 right-2 px-2.5 py-1.5 rounded-lg bg-[#131B2E] border border-white/[0.1] text-xs text-slate-200 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                    className="absolute top-2 right-2 px-2.5 py-1.5 rounded-lg bg-slate-800 dark:bg-[#131B2E] border border-white/[0.1] text-xs text-slate-200 hover:text-white inline-flex items-center gap-1 cursor-pointer"
                   >
                     {copiedSql ? (
                       <Check className="w-3.5 h-3.5 text-emerald-400" />
@@ -673,7 +673,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               {/* App Name + Developer */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     App Name *
                   </label>
                   <input
@@ -682,12 +682,12 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Nova Player Pro"
-                    className="w-full h-11 rounded-xl bg-[#0B0F19] border border-white/[0.1] px-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full h-11 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.1] px-3.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-[#0B0F19] focus:border-emerald-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Developer Name *
                   </label>
                   <input
@@ -696,7 +696,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     value={developer}
                     onChange={(e) => setDeveloper(e.target.value)}
                     placeholder="e.g. Horizon Mobile Studio"
-                    className="w-full h-11 rounded-xl bg-[#0B0F19] border border-white/[0.1] px-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full h-11 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.1] px-3.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-[#0B0F19] focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -704,7 +704,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               {/* Version, Size, Category, Rating */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Version *
                   </label>
                   <input
@@ -713,12 +713,12 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     value={version}
                     onChange={(e) => setVersion(e.target.value)}
                     placeholder="1.4.2"
-                    className="w-full h-11 rounded-xl bg-[#0B0F19] border border-white/[0.1] px-3.5 text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full h-11 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.1] px-3.5 text-sm font-mono text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-[#0B0F19] focus:border-emerald-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Size *
                   </label>
                   <input
@@ -727,21 +727,21 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     value={size}
                     onChange={(e) => setSize(e.target.value)}
                     placeholder="28.4 MB"
-                    className="w-full h-11 rounded-xl bg-[#0B0F19] border border-white/[0.1] px-3.5 text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full h-11 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.1] px-3.5 text-sm font-mono text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-[#0B0F19] focus:border-emerald-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Category *
                   </label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as AppCategory)}
-                    className="w-full h-11 rounded-xl bg-[#0B0F19] border border-white/[0.1] px-3 text-sm text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full h-11 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.1] px-3 text-sm text-slate-900 dark:text-white focus:outline-none focus:bg-white dark:focus:bg-[#0B0F19] focus:border-emerald-500"
                   >
                     {APP_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat} className="bg-[#0B0F19]">
+                      <option key={cat} value={cat} className="bg-white dark:bg-[#0B0F19] text-slate-900 dark:text-white">
                         {cat}
                       </option>
                     ))}
@@ -749,7 +749,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                     Rating
                   </label>
                   <input
@@ -759,7 +759,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     step="0.1"
                     value={rating}
                     onChange={(e) => setRating(e.target.value)}
-                    className="w-full h-11 rounded-xl bg-[#0B0F19] border border-white/[0.1] px-3.5 text-sm font-mono text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full h-11 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.1] px-3.5 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:bg-white dark:focus:bg-[#0B0F19] focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -768,13 +768,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               <div>
                 <label
                   htmlFor="direct-apk-url"
-                  className="block text-xs font-medium text-slate-300 mb-1.5"
+                  className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   Direct APK Download URL *
                 </label>
                 <div className="relative">
                   <Link2
-                    className="w-4 h-4 text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    className="w-4 h-4 text-emerald-600 dark:text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                     aria-hidden="true"
                   />
                   <input
@@ -784,17 +784,17 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     value={apkUrl}
                     onChange={(e) => setApkUrl(e.target.value)}
                     placeholder="https://github.com/username/repo/releases/download/v1.0.0/app.apk"
-                    className="w-full h-11 rounded-xl bg-[#0B0F19] border border-white/[0.1] pl-10 pr-3.5 text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full h-11 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.1] pl-10 pr-3.5 text-sm font-mono text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-[#0B0F19] focus:border-emerald-500"
                   />
                 </div>
-                <p className="mt-1 text-[11px] text-slate-400">
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
                   Paste any direct .apk download URL (e.g., GitHub Releases asset link) for unlimited free hosting.
                 </p>
               </div>
 
               {/* Description */}
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   Description *
                 </label>
                 <textarea
@@ -803,20 +803,20 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe key features, changelog highlights, and Android compatibility..."
-                  className="w-full rounded-xl bg-[#0B0F19] border border-white/[0.1] p-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500 resize-y"
+                  className="w-full rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.1] p-3.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-[#0B0F19] focus:border-emerald-500 resize-y"
                 />
               </div>
 
               {/* App Icon URL + Optional File Upload Fallback */}
-              <div className="rounded-2xl bg-[#0B0F19]/80 border border-white/[0.08] p-4 space-y-3">
+              <div className="rounded-2xl bg-slate-50 dark:bg-[#0B0F19]/80 border border-slate-200 dark:border-white/[0.08] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor="icon-image-url"
-                    className="text-xs font-medium text-slate-300"
+                    className="text-xs font-medium text-slate-700 dark:text-slate-300"
                   >
                     App Icon Image URL *
                   </label>
-                  <label className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
+                  <label className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
                     <Upload className="w-3.5 h-3.5" />
                     Or upload file
                     <input
@@ -829,7 +829,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl overflow-hidden bg-[#131B2E] border border-white/[0.1] flex items-center justify-center shrink-0">
+                  <div className="w-12 h-12 rounded-2xl overflow-hidden bg-white dark:bg-[#131B2E] border border-slate-200 dark:border-white/[0.1] flex items-center justify-center shrink-0">
                     {activeIconPreview ? (
                       <AppImage
                         src={activeIconPreview}
@@ -838,20 +838,20 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <ImagePlus className="w-5 h-5 text-slate-500" />
+                      <ImagePlus className="w-5 h-5 text-slate-400 dark:text-slate-500" />
                     )}
                   </div>
 
                   {iconFile ? (
-                    <div className="flex-1 min-w-0 flex items-center justify-between gap-2 h-11 rounded-xl bg-[#131B2E] border border-emerald-500/30 px-3.5">
-                      <span className="text-xs text-emerald-300 truncate font-mono">
+                    <div className="flex-1 min-w-0 flex items-center justify-between gap-2 h-11 rounded-xl bg-white dark:bg-[#131B2E] border border-emerald-400 dark:border-emerald-500/30 px-3.5">
+                      <span className="text-xs text-emerald-700 dark:text-emerald-300 truncate font-mono">
                         File: {iconFile.name}
                       </span>
                       <button
                         type="button"
                         onClick={clearIconFile}
                         aria-label="Remove uploaded icon file"
-                        className="text-slate-400 hover:text-white p-1 cursor-pointer shrink-0"
+                        className="text-slate-400 hover:text-slate-800 dark:hover:text-white p-1 cursor-pointer shrink-0"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -863,22 +863,22 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                       value={iconUrlInput}
                       onChange={(e) => handleIconUrlChange(e.target.value)}
                       placeholder="https://raw.githubusercontent.com/.../icon.png"
-                      className="flex-1 min-w-0 h-11 rounded-xl bg-[#131B2E] border border-white/[0.1] px-3.5 text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                      className="flex-1 min-w-0 h-11 rounded-xl bg-white dark:bg-[#131B2E] border border-slate-200 dark:border-white/[0.1] px-3.5 text-sm font-mono text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
                     />
                   )}
                 </div>
               </div>
 
               {/* Screenshots Direct URLs + Optional File Upload Fallback */}
-              <div className="rounded-2xl bg-[#0B0F19]/80 border border-white/[0.08] p-4 space-y-3">
+              <div className="rounded-2xl bg-slate-50 dark:bg-[#0B0F19]/80 border border-slate-200 dark:border-white/[0.08] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor="screenshot-url-input"
-                    className="text-xs font-medium text-slate-300"
+                    className="text-xs font-medium text-slate-700 dark:text-slate-300"
                   >
                     Screenshots (Paste Image URLs, up to 8)
                   </label>
-                  <label className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
+                  <label className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
                     <Upload className="w-3.5 h-3.5" />
                     Or upload files
                     <input
@@ -904,12 +904,12 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                       }
                     }}
                     placeholder="https://raw.githubusercontent.com/.../screen1.png"
-                    className="flex-1 min-w-0 h-11 rounded-xl bg-[#131B2E] border border-white/[0.1] px-3.5 text-sm font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="flex-1 min-w-0 h-11 rounded-xl bg-white dark:bg-[#131B2E] border border-slate-200 dark:border-white/[0.1] px-3.5 text-sm font-mono text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
                   />
                   <button
                     type="button"
                     onClick={handleAddScreenshotUrls}
-                    className="min-h-[44px] px-4 rounded-xl bg-[#131B2E] hover:bg-[#1B2742] border border-white/[0.12] text-emerald-400 text-xs font-display font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
+                    className="min-h-[44px] px-4 rounded-xl bg-white dark:bg-[#131B2E] hover:bg-emerald-50 dark:hover:bg-[#1B2742] border border-slate-200 dark:border-white/[0.12] text-emerald-700 dark:text-emerald-400 text-xs font-display font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add URL
@@ -921,7 +921,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     {screenshotItems.map((item, idx) => (
                       <div
                         key={item.id}
-                        className="relative h-24 w-16 rounded-xl overflow-hidden border border-white/[0.1] shrink-0 bg-[#131B2E]"
+                        className="relative h-24 w-16 rounded-xl overflow-hidden border border-slate-200 dark:border-white/[0.1] shrink-0 bg-white dark:bg-[#131B2E]"
                       >
                         <AppImage
                           src={item.previewUrl}
@@ -955,24 +955,24 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                   onChange={(e) => setFeatured(e.target.checked)}
                   className="w-4 h-4 rounded accent-[#10B981]"
                 />
-                <span className="text-sm text-slate-300">
+                <span className="text-sm text-slate-700 dark:text-slate-300">
                   Highlight in Featured Releases banner slider
                 </span>
               </label>
 
               {/* Progress Bar */}
               {uploading && progress && (
-                <div className="rounded-2xl bg-[#0B0F19] border border-emerald-500/30 p-4 space-y-2">
+                <div className="rounded-2xl bg-slate-50 dark:bg-[#0B0F19] border border-emerald-300 dark:border-emerald-500/30 p-4 space-y-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-200 font-medium inline-flex items-center gap-2">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
+                    <span className="text-slate-800 dark:text-slate-200 font-medium inline-flex items-center gap-2">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600 dark:text-emerald-400" />
                       {progress.label}
                     </span>
-                    <span className="font-mono tabular-nums text-emerald-400 font-semibold">
+                    <span className="font-mono tabular-nums text-emerald-600 dark:text-emerald-400 font-semibold">
                       {progress.percent}%
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                     <div
                       className="h-full bg-[#10B981] transition-all duration-300"
                       style={{width: `${progress.percent}%`}}
@@ -983,7 +983,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
               {formError && (
                 <p
-                  className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3.5 py-2.5"
+                  className="text-xs text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 rounded-xl px-3.5 py-2.5"
                   role="alert"
                 >
                   {formError}
@@ -992,7 +992,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
               {formSuccess && (
                 <p
-                  className="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-3.5 py-2.5"
+                  className="text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 rounded-xl px-3.5 py-2.5"
                   role="status"
                 >
                   {formSuccess}
@@ -1002,7 +1002,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               <button
                 type="submit"
                 disabled={uploading}
-                className="w-full min-h-[48px] rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#041E15] font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all active:scale-[0.985] disabled:opacity-60 cursor-pointer"
+                className="w-full min-h-[48px] rounded-xl bg-[#10B981] hover:bg-emerald-500 dark:hover:bg-emerald-400 text-[#041E15] font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all active:scale-[0.985] disabled:opacity-60 cursor-pointer"
               >
                 {uploading ? (
                   <>
@@ -1020,22 +1020,22 @@ export const AdminModal: React.FC<AdminModalProps> = ({
           ) : activeTab === 'manage' ? (
             <div className="space-y-3">
               {manageError && (
-                <p className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3.5 py-2.5">
+                <p className="text-xs text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 rounded-xl px-3.5 py-2.5">
                   {manageError}
                 </p>
               )}
 
               {apps.length === 0 ? (
-                <div className="py-12 text-center text-sm text-slate-400">
+                <div className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
                   No apps published yet. Switch to Publish New App to add your first APK.
                 </div>
               ) : (
                 apps.map((app) => (
                   <div
                     key={app.id}
-                    className="flex items-center gap-3.5 p-3 rounded-2xl bg-[#0B0F19]/80 border border-white/[0.07]"
+                    className="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-50 dark:bg-[#0B0F19]/80 border border-slate-200/80 dark:border-white/[0.07]"
                   >
-                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#131B2E] border border-white/[0.08] shrink-0">
+                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-white dark:bg-[#131B2E] border border-slate-200 dark:border-white/[0.08] shrink-0">
                       <AppImage
                         src={app.icon_url}
                         alt={app.name}
@@ -1045,10 +1045,10 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <p className="font-display text-sm font-semibold text-white truncate">
+                      <p className="font-display text-sm font-semibold text-slate-900 dark:text-white truncate">
                         {app.name}
                       </p>
-                      <p className="text-xs text-slate-400 font-mono tabular-nums truncate mt-0.5">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums truncate mt-0.5">
                         {app.category} · v{app.version} · {app.size}
                       </p>
                     </div>
@@ -1059,7 +1059,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                           type="button"
                           disabled={deletingId === app.id}
                           onClick={() => handleDeleteConfirm(app.id)}
-                          className="min-h-[38px] px-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                          className="min-h-[38px] px-3 rounded-xl bg-rose-500 hover:bg-rose-600 dark:hover:bg-rose-400 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
                         >
                           {deletingId === app.id ? 'Removing...' : 'Confirm'}
                         </button>
@@ -1067,7 +1067,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                           type="button"
                           disabled={deletingId === app.id}
                           onClick={() => setConfirmDeleteId(null)}
-                          className="min-h-[38px] px-2.5 rounded-xl bg-white/[0.06] text-slate-300 hover:text-white text-xs cursor-pointer"
+                          className="min-h-[38px] px-2.5 rounded-xl bg-slate-200 dark:bg-white/[0.06] text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white text-xs cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -1077,7 +1077,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                         type="button"
                         onClick={() => setConfirmDeleteId(app.id)}
                         aria-label={`Delete ${app.name}`}
-                        className="min-h-[40px] px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-rose-300 text-xs font-medium inline-flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
+                        className="min-h-[40px] px-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 hover:bg-rose-100 dark:hover:bg-rose-500/20 border border-rose-200 dark:border-rose-500/25 text-rose-700 dark:text-rose-300 text-xs font-medium inline-flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Delete</span>
@@ -1090,18 +1090,18 @@ export const AdminModal: React.FC<AdminModalProps> = ({
           ) : (
             <form onSubmit={handleChangePasswordSubmit} className="max-w-md mx-auto space-y-4 py-2">
               <div>
-                <h3 className="font-display text-base font-bold text-white">
+                <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
                   Update Admin Password
                 </h3>
-                <p className="text-xs text-slate-400 mt-1">
-                  Stored in Supabase <span className="font-mono text-slate-300">admin_settings</span> (row id = 1) and required on your next admin login.
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Stored in Supabase <span className="font-mono text-slate-700 dark:text-slate-300">admin_settings</span> (row id = 1) and required on your next admin login.
                 </p>
               </div>
 
               <div>
                 <label
                   htmlFor="current-admin-password"
-                  className="block text-xs font-medium text-slate-300 mb-1.5"
+                  className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   Current Password *
                 </label>
@@ -1117,13 +1117,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                       if (passwordSuccess) setPasswordSuccess('');
                     }}
                     placeholder="Enter current password"
-                    className="w-full h-11 rounded-xl bg-[#0B0F19] border border-white/[0.1] pl-3.5 pr-11 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full h-11 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.1] pl-3.5 pr-11 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-[#0B0F19] focus:border-emerald-500"
                   />
                   <button
                     type="button"
                     onClick={() => setShowCurrentPwd((prev) => !prev)}
                     aria-label={showCurrentPwd ? 'Hide current password' : 'Show current password'}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                   >
                     {showCurrentPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -1133,7 +1133,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               <div>
                 <label
                   htmlFor="new-admin-password"
-                  className="block text-xs font-medium text-slate-300 mb-1.5"
+                  className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   New Password *
                 </label>
@@ -1150,13 +1150,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                       if (passwordSuccess) setPasswordSuccess('');
                     }}
                     placeholder="Minimum 4 characters"
-                    className="w-full h-11 rounded-xl bg-[#0B0F19] border border-white/[0.1] pl-3.5 pr-11 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full h-11 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.1] pl-3.5 pr-11 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-[#0B0F19] focus:border-emerald-500"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPwd((prev) => !prev)}
                     aria-label={showNewPwd ? 'Hide new password' : 'Show new password'}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                   >
                     {showNewPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -1166,7 +1166,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               <div>
                 <label
                   htmlFor="confirm-admin-password"
-                  className="block text-xs font-medium text-slate-300 mb-1.5"
+                  className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   Confirm New Password *
                 </label>
@@ -1183,13 +1183,13 @@ export const AdminModal: React.FC<AdminModalProps> = ({
                       if (passwordSuccess) setPasswordSuccess('');
                     }}
                     placeholder="Re-enter new password"
-                    className="w-full h-11 rounded-xl bg-[#0B0F19] border border-white/[0.1] pl-3.5 pr-11 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
+                    className="w-full h-11 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.1] pl-3.5 pr-11 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:bg-white dark:focus:bg-[#0B0F19] focus:border-emerald-500"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPwd((prev) => !prev)}
                     aria-label={showConfirmPwd ? 'Hide confirm password' : 'Show confirm password'}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-400 hover:text-white cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[36px] min-w-[36px] flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                   >
                     {showConfirmPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -1198,7 +1198,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
               {passwordError && (
                 <p
-                  className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3.5 py-2.5"
+                  className="text-xs text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 rounded-xl px-3.5 py-2.5"
                   role="alert"
                 >
                   {passwordError}
@@ -1207,7 +1207,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
 
               {passwordSuccess && (
                 <p
-                  className="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-xl px-3.5 py-2.5"
+                  className="text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 rounded-xl px-3.5 py-2.5"
                   role="status"
                 >
                   {passwordSuccess}
@@ -1217,7 +1217,7 @@ export const AdminModal: React.FC<AdminModalProps> = ({
               <button
                 type="submit"
                 disabled={updatingPassword}
-                className="w-full min-h-[48px] rounded-xl bg-[#10B981] hover:bg-emerald-400 text-[#041E15] font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all active:scale-[0.985] disabled:opacity-60 cursor-pointer"
+                className="w-full min-h-[48px] rounded-xl bg-[#10B981] hover:bg-emerald-500 dark:hover:bg-emerald-400 text-[#041E15] font-display font-bold text-sm inline-flex items-center justify-center gap-2 transition-all active:scale-[0.985] disabled:opacity-60 cursor-pointer"
               >
                 {updatingPassword ? (
                   <>

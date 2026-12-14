@@ -76,17 +76,17 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full sm:max-w-2xl max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#131B2E] border border-white/[0.1] shadow-2xl overflow-hidden"
+        className="relative w-full sm:max-w-2xl max-h-[92vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-[#131B2E] border border-slate-200 dark:border-white/[0.1] shadow-2xl overflow-hidden"
       >
         {/* Mobile sheet drag bar */}
         <div className="sm:hidden flex justify-center pt-3 pb-1 shrink-0">
-          <div className="w-10 h-1 rounded-full bg-slate-600/80" />
+          <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600/80" />
         </div>
 
         {/* Sticky modal top bar */}
-        <div className="flex items-center justify-between px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-white/[0.07] shrink-0">
+        <div className="flex items-center justify-between px-5 sm:px-6 pt-3 sm:pt-5 pb-4 border-b border-slate-200/80 dark:border-white/[0.07] shrink-0">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-[#0B0F19] border border-white/[0.1] shrink-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.1] shrink-0">
               <AppImage
                 src={app.icon_url}
                 alt={`${app.name} high-resolution icon`}
@@ -97,14 +97,14 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
             <div className="min-w-0">
               <h2
                 id="app-detail-title"
-                className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight truncate"
+                className="font-display text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight truncate"
               >
                 {app.name}
               </h2>
-              <p className="text-sm text-emerald-400 font-medium truncate mt-0.5">
+              <p className="text-sm text-emerald-600 dark:text-emerald-400 font-medium truncate mt-0.5">
                 {app.developer}
               </p>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 {app.category}
                 {app.downloads ? ` · ${app.downloads} installs` : ''}
               </p>
@@ -115,7 +115,7 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close app details"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors shrink-0 cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -124,43 +124,43 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
         {/* Scrollable details body */}
         <div className="overflow-y-auto px-5 sm:px-6 py-5 space-y-6">
           {/* 4-column technical metadata strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08] rounded-2xl bg-[#0B0F19]/75 border border-white/[0.07]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-white/[0.08] rounded-2xl bg-slate-50 dark:bg-[#0B0F19]/75 border border-slate-200/80 dark:border-white/[0.07]">
             <div className="p-3.5 flex flex-col gap-1">
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
-                <Tag className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                <Tag className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                 Version
               </span>
-              <span className="font-mono text-sm font-semibold tabular-nums text-slate-100">
+              <span className="font-mono text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                 v{app.version}
               </span>
             </div>
 
             <div className="p-3.5 flex flex-col gap-1">
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
-                <HardDrive className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                <HardDrive className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                 File Size
               </span>
-              <span className="font-mono text-sm font-semibold tabular-nums text-slate-100">
+              <span className="font-mono text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                 {app.size}
               </span>
             </div>
 
             <div className="p-3.5 flex flex-col gap-1">
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
-                <Star className="w-3.5 h-3.5 text-amber-300 fill-amber-300" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 dark:text-amber-300 dark:fill-amber-300" aria-hidden="true" />
                 Rating
               </span>
-              <span className="font-mono text-sm font-semibold tabular-nums text-slate-100">
+              <span className="font-mono text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                 {app.rating.toFixed(1)} / 5.0
               </span>
             </div>
 
             <div className="p-3.5 flex flex-col gap-1">
-              <span className="inline-flex items-center gap-1.5 text-xs text-slate-400">
-                <Calendar className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" aria-hidden="true" />
                 Released
               </span>
-              <span className="font-mono text-sm font-semibold tabular-nums text-slate-100">
+              <span className="font-mono text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                 {formattedDate}
               </span>
             </div>
@@ -171,7 +171,7 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
             <button
               type="button"
               onClick={() => onDownload(app)}
-              className="w-full min-h-[52px] px-6 py-3.5 rounded-2xl bg-[#10B981] hover:bg-emerald-400 text-[#041E15] font-display font-bold text-base flex items-center justify-center gap-2.5 transition-all duration-150 active:scale-[0.985] shadow-lg shadow-emerald-950/40 cursor-pointer"
+              className="w-full min-h-[52px] px-6 py-3.5 rounded-2xl bg-[#10B981] hover:bg-emerald-500 dark:hover:bg-emerald-400 text-[#041E15] font-display font-bold text-base flex items-center justify-center gap-2.5 transition-all duration-150 active:scale-[0.985] shadow-md shadow-emerald-600/20 dark:shadow-emerald-950/40 cursor-pointer"
             >
               <Download className="w-5 h-5 stroke-[2.4]" aria-hidden="true" />
               <span>
@@ -180,8 +180,8 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
             </button>
 
             {showInstallGuide && (
-              <div className="flex items-start gap-2.5 rounded-xl bg-[#0B0F19]/80 border border-white/[0.08] px-3.5 py-3 text-xs leading-relaxed text-slate-300">
-                <Info className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="flex items-start gap-2.5 rounded-xl bg-emerald-50/70 dark:bg-[#0B0F19]/80 border border-emerald-200/80 dark:border-white/[0.08] px-3.5 py-3 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                <Info className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
                 <p>
                   Tap &apos;Download Anyway&apos; if browser warns, then allow &apos;Install from Unknown Sources&apos;
                 </p>
@@ -192,10 +192,10 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
           {/* Horizontal Screenshot Gallery */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-display text-sm font-semibold text-slate-200">
+              <h3 className="font-display text-sm font-semibold text-slate-800 dark:text-slate-200">
                 Screenshots
               </h3>
-              <span className="text-xs text-slate-400 tabular-nums">
+              <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                 {screenshots.length} {screenshots.length === 1 ? 'preview' : 'previews'}
               </span>
             </div>
@@ -206,7 +206,7 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
                   key={`${shotUrl}-${idx}`}
                   type="button"
                   onClick={() => setLightboxIndex(idx)}
-                  className="relative h-52 sm:h-60 min-w-[140px] max-w-[320px] shrink-0 snap-start rounded-2xl overflow-hidden bg-[#0B0F19] border border-white/[0.08] hover:border-emerald-500/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                  className="relative h-52 sm:h-60 min-w-[140px] max-w-[320px] shrink-0 snap-start rounded-2xl overflow-hidden bg-slate-100 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.08] hover:border-emerald-500/50 dark:hover:border-emerald-500/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
                   <AppImage
                     src={shotUrl}
@@ -221,10 +221,10 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
 
           {/* Full Description */}
           <div>
-            <h3 className="font-display text-sm font-semibold text-slate-200 mb-2">
+            <h3 className="font-display text-sm font-semibold text-slate-800 dark:text-slate-200 mb-2">
               About {app.name}
             </h3>
-            <p className="text-sm sm:text-[15px] leading-relaxed text-slate-300 whitespace-pre-line">
+            <p className="text-sm sm:text-[15px] leading-relaxed text-slate-600 dark:text-slate-300 whitespace-pre-line">
               {app.description}
             </p>
           </div>
