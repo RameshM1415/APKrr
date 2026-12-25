@@ -52,6 +52,10 @@ export interface NewAppUploadInput {
   screenshotFiles: File[];
 }
 
+export interface UpdateAppInput extends NewAppUploadInput {
+  bannerUrl?: string;
+}
+
 export interface UploadProgressState {
   percent: number;
   label: string;

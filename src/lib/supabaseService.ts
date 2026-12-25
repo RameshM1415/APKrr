@@ -1,5 +1,10 @@
 import {createClient} from '@supabase/supabase-js';
-import type {AppItem, NewAppUploadInput, UploadProgressState} from '../types';
+import type {
+  AppItem,
+  NewAppUploadInput,
+  UpdateAppInput,
+  UploadProgressState,
+} from '../types';
 
 export const supabaseUrl = 'https://cfculqzxcmxmvebkxuvg.supabase.co';
 export const supabaseAnonKey =
@@ -210,6 +215,108 @@ export async function publishAppToSupabase(
     description: input.description.trim(),
     icon_url: finalIconUrl,
     banner_url: finalScreenshots[0] || finalIconUrl,
+    screenshots: finalScreenshots,
+    apk_url: cleanApkUrl,
+    featured: input.featured,
+  });
+}
+
+export async function updateAppInSupabase(
+  appId: string,
+  input: UpdateAppInput,
+  onProgress?: (state: UploadProgressState) => void
+): Promise<AppItem> {
+  const totalUploads = (input.iconFile ? 1 : 0) + input.screenshotFiles.length;
+  let completedUploads = 0;
+
+  const advance = (label: string) => {
+    const percent =
+      totalUploads > 0
+        ? Math.min(88, Math.round((completedUploads / totalUploads) * 80) + 10)
+        : 45;
+    onProgress?.({percent, label});
+  };
+
+  let finalIconUrl = input.iconUrl.trim();
+  if (input.iconFile) {
+    advance('Uploading new app icon...');
+    finalIconUrl = await uploadSingleFile('icons', input.iconFile);
+    completedUploads += 1;
+  }
+
+  const finalScreenshots: string[] = [...input.screenshotUrls];
+  for (let i = 0; i < input.screenshotFiles.length; i++) {
+    advance(`Uploading screenshot ${i + 1} of ${input.screenshotFiles.length}...`);
+    const url = await uploadSingleFile('screenshots', input.screenshotFiles[i]);
+    finalScreenshots.push(url);
+    completedUploads += 1;
+  }
+
+  onProgress?.({percent: 90, label: 'Saving changes to Supabase...'});
+
+  const cleanApkUrl = input.apkUrl.trim();
+  const cleanBannerUrl =
+    input.bannerUrl?.trim() || finalScreenshots[0] || finalIconUrl;
+
+  const payload: Record<string, unknown> = {
+    name: input.name.trim(),
+    developer: input.developer.trim(),
+    category: input.category,
+    version: input.version.trim(),
+    size: input.size.trim(),
+    rating: input.rating,
+    description: input.description.trim(),
+    icon_url: finalIconUrl,
+    banner_url: cleanBannerUrl,
+    screenshots: finalScreenshots,
+    apk_url: cleanApkUrl,
+    featured: input.featured,
+  };
+
+  let data: Record<string, unknown> | null = null;
+  let lastError: {message?: string} | null = null;
+
+  // Automatically strip optional columns if the Supabase table omits them
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const result = await supabase
+      .from(SUPABASE_TABLE)
+      .update(payload)
+      .eq('id', appId)
+      .select()
+      .single();
+
+    if (!result.error) {
+      data = result.data as Record<string, unknown>;
+      lastError = null;
+      break;
+    }
+
+    lastError = result.error;
+    const missingColMatch = /'([a-z0-9_]+)'\s+column/i.exec(result.error.message || '');
+    if (missingColMatch && missingColMatch[1] in payload) {
+      delete payload[missingColMatch[1]];
+      continue;
+    }
+    break;
+  }
+
+  if (lastError || !data) {
+    throw new Error(lastError?.message || 'Failed to update app record in Supabase.');
+  }
+
+  onProgress?.({percent: 100, label: 'Changes saved'});
+
+  return mapRowToAppItem(data, {
+    id: appId,
+    name: input.name.trim(),
+    developer: input.developer.trim(),
+    category: input.category,
+    version: input.version.trim(),
+    size: input.size.trim(),
+    rating: input.rating,
+    description: input.description.trim(),
+    icon_url: finalIconUrl,
+    banner_url: cleanBannerUrl,
     screenshots: finalScreenshots,
     apk_url: cleanApkUrl,
     featured: input.featured,

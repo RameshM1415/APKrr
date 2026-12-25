@@ -19,6 +19,7 @@ import {
   deleteAppFromSupabase,
   fetchAppsFromSupabase,
   publishAppToSupabase,
+  updateAppInSupabase,
 } from './lib/supabaseService';
 import {useOnlineStatus, usePWAInstall} from './hooks/usePWAInstall';
 import {useDownloadManager} from './hooks/useDownloadManager';
@@ -29,6 +30,7 @@ import {
   type AppItem,
   type FilterCategory,
   type NewAppUploadInput,
+  type UpdateAppInput,
   type UploadProgressState,
 } from './types';
 import {FeaturedSlider, FeaturedSliderSkeleton} from './components/FeaturedSlider';
@@ -164,6 +166,80 @@ export default function App() {
   ) => {
     const created = await publishAppToSupabase(input, onProgress);
     setApps((prev) => [created, ...prev]);
+  };
+
+  const handleUpdateApp = async (
+    appId: string,
+    input: UpdateAppInput,
+    onProgress: (state: UploadProgressState) => void
+  ) => {
+    if (appId.startsWith('demo-') || appId.startsWith('local-')) {
+      const updatedScreenshots = [...input.screenshotUrls];
+      const nextIconUrl = input.iconFile
+        ? URL.createObjectURL(input.iconFile)
+        : input.iconUrl.trim();
+      setApps((prev) =>
+        prev.map((item) =>
+          item.id === appId
+            ? {
+                ...item,
+                name: input.name.trim(),
+                developer: input.developer.trim(),
+                category: input.category,
+                version: input.version.trim(),
+                size: input.size.trim(),
+                rating: input.rating,
+                description: input.description.trim(),
+                icon_url: nextIconUrl,
+                banner_url:
+                  input.bannerUrl?.trim() || updatedScreenshots[0] || item.banner_url,
+                screenshots: updatedScreenshots,
+                apk_url: input.apkUrl.trim(),
+                featured: input.featured,
+              }
+            : item
+        )
+      );
+      setSelectedApp((current) =>
+        current?.id === appId
+          ? {
+              ...current,
+              name: input.name.trim(),
+              developer: input.developer.trim(),
+              category: input.category,
+              version: input.version.trim(),
+              size: input.size.trim(),
+              rating: input.rating,
+              description: input.description.trim(),
+              icon_url: nextIconUrl,
+              banner_url:
+                input.bannerUrl?.trim() || updatedScreenshots[0] || current.banner_url,
+              screenshots: updatedScreenshots,
+              apk_url: input.apkUrl.trim(),
+              featured: input.featured,
+            }
+          : current
+      );
+      onProgress({percent: 100, label: 'Changes saved'});
+      return;
+    }
+
+    const updated = await updateAppInSupabase(appId, input, onProgress);
+    setApps((prev) => prev.map((item) => (item.id === appId ? updated : item)));
+    setSelectedApp((current) => (current?.id === appId ? updated : current));
+
+    try {
+      const refreshedApps = await fetchAppsFromSupabase();
+      setApps(refreshedApps);
+      const refreshedTarget = refreshedApps.find((item) => item.id === appId);
+      if (refreshedTarget) {
+        setSelectedApp((current) =>
+          current?.id === appId ? refreshedTarget : current
+        );
+      }
+    } catch {
+      // Keep the updated row already returned from Supabase
+    }
   };
 
   const handleDeleteApp = async (appId: string) => {
@@ -539,6 +615,7 @@ export default function App() {
         isSupabaseReady={supabaseReady}
         apps={apps}
         onPublishApp={handlePublishApp}
+        onUpdateApp={handleUpdateApp}
         onDeleteApp={handleDeleteApp}
         onNotify={showToast}
       />
